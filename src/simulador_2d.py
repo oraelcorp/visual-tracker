@@ -1,4 +1,7 @@
 import random
+from fisica import avanzar
+
+
 random.seed(1)
 
 x = 0 #Starting position
@@ -44,8 +47,7 @@ for i in range(10):
     y_anterior = y
 
     x = x + vx * dt
-    y = y + vy * dt - 0.5 * 9.81 * dt**2
-    vy = vy - 9.81 * dt
+    y, vy = avanzar(y, vy, dt)
     t = t + dt
     y_exacta = vy0 * t - 1/2 * 9.81 * t**2
 
