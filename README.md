@@ -29,5 +29,3 @@ py src/simulador_2d.py
 ## Siguiente
 
 Primera prueba automática contra la solución exacta.
-
-Desarrollado con la mentoría de Claude (IA).
