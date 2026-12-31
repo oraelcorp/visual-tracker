@@ -23,6 +23,7 @@ def paso_filtro(x_camara, x_prediccion_k, v_est, duda, Q, var_cam, dt, a=0):
     sorpresa = x_camara - x_prediccion_k
     if abs(sorpresa) > 0.20:
         K_v = 1
+        K = 1
     else:
         K_v = 0.2
     x_estimada = mezclar(x_prediccion_k, x_camara, K)
