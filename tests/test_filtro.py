@@ -28,3 +28,10 @@ def test_paso_filtro_gravedad():
     assert x_est == pytest.approx(0)
     assert x_pred == pytest.approx(0.6038)
     assert v == pytest.approx(2.038)
+
+def test_paso_filtro_giro():
+    x_est, x_pred, v, duda = paso_filtro(1.20, 2.40, 3.0, 0.0025, 0.005, 0.0025, 0.2)
+
+    assert x_est == pytest.approx(1.20)
+    assert x_pred == pytest.approx(0.60)
+    assert v == pytest.approx(-3.0)

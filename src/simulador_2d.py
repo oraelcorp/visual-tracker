@@ -27,7 +27,7 @@ print(f"Rapidez de salida: {rapidez_salida:.2f} m/s")
 
 x_camara = 0
 y_camara = 0
-velocidades = []
+
 
 errores_y = []
 errores_x_sin = []
@@ -35,6 +35,7 @@ errores_x_con = []
 velocidades_y = []
 
 vy0 = vy
+vx0 = vx  # velocidad en x antes del giro
 
 xs = [0]
 ys = [0]
@@ -49,7 +50,10 @@ errores_x_k = []
 
 duda_y = var_cam
 errores_y_k = []
+pred_x = []  # predicciones del filtro, para graficarlas
+pred_y = []
 
+velocidades = []
 
 for i in range(10):
     x_anterior = x          # guarda dónde estaba
@@ -71,6 +75,8 @@ for i in range(10):
         errores_x_con.append(abs(x - x_prediccion))
         errores_x_k.append(abs(x -x_prediccion_k))
         errores_y_k.append(abs(y-y_prediccion_k))
+        pred_x.append(x_prediccion_k)
+        pred_y.append(y_prediccion_k)
         print(f"RMS en y con mezcla: {rms(errores_y_k) * 100:.1f} cm")
 
 
@@ -140,11 +146,11 @@ for i in range(10):
 print(f"Fallo promedio en y: {sum(errores_y) / len(errores_y) * 100:.1f} cm")
 
 print(f"Fallo en x SIN filtro: {sum(errores_x_sin) / len(errores_x_sin) * 100:.1f} cm")
-print(f"Fallo en x CON filtro: {sum(errores_x_con) / len(errores_x_con) * 100:.1f} cm")
+print(f"Fallo en x promedio movil: {sum(errores_x_con) / len(errores_x_con) * 100:.1f} cm")
 
 print(f"RMS en y: {rms(errores_y) * 100:.1f} cm")
 print(f"RMS en x sin filtro: {rms(errores_x_sin) * 100:.1f} cm")
-print(f"RMS en x con filtro: {rms(errores_x_con) * 100:.1f} cm")
+print(f"RMS en x promedio movil: {rms(errores_x_con) * 100:.1f} cm")
 
 promedio_velocidades = sum(velocidades) / len(velocidades)
 print(f"Velocity avg:  {promedio_velocidades:.2f}")
@@ -154,17 +160,23 @@ print(f"Rapidez final = {rapidez:.2f} m/s")
 
 print(f"y simulada = {y:.2f} m   y exacta = {y_exacta:.2f} m")
 
-print(f"RMS en x con mezcla: {rms(errores_x_k) * 100:.1f} cm")
+print(f"RMS en x filtro Kalman: {rms(errores_x_k) * 100:.1f} cm")
 
 import matplotlib.pyplot as plt
 ts = [k * t / 100 for k in range(101)]
-x_curve = [vx * s for s in ts]
+t_giro = 3 * dt  # el giro ocurre en la vuelta i == 3
+x_curve = [vx0 * s if s <= t_giro else vx0 * t_giro + vx * (s - t_giro) for s in ts]
 y_curve = [vy0 * s - 0.5 * 9.81 * s**2 for s in ts]
 
 
 plt.plot(x_curve, y_curve, label="exacta")    # línea
 plt.plot(xs, ys, "o", label="simulada")       # puntos
 plt.plot(xs_cam, ys_cam, "x", label="camara") # cruces
+plt.plot(pred_x, pred_y, "^", color="red", label="filtro (prediccion)")
+# linea punteada: de cada prediccion a donde estuvo el objeto (el error)
+for px, py, rx, ry in zip(pred_x, pred_y, xs[2:], ys[2:]):
+    plt.plot([px, rx], [py, ry], ":", color="red")
+plt.title(f"RMS en x del filtro: {rms(errores_x_k) * 100:.1f} cm")
 plt.xlabel("x (m)")
 plt.ylabel("y (m)")
 plt.legend()

@@ -53,6 +53,34 @@ def correr_sin_filtro(semilla, giro=True):
 
     return rms(errores) * 100
 
+def correr_promedio_movil(semilla, giro=True):
+    random.seed(semilla)
+    x = 0
+    vx = 3
+    dt = 0.2
+    x_anterior = 0
+    errores = []
+    velocidades = []
+
+    for i in range(5):
+        if i == 3 and giro:
+            vx = -3
+        x = x + vx * dt
+        if i > 0:
+            errores.append(abs(x - x_pred))
+
+        random.uniform(-0.05, 0.05)
+        x_camara = x + random.uniform(-0.05, 0.05)
+
+        v = (x_camara - x_anterior) / dt          # velocidad con las dos fotos
+        velocidades.append(v)
+        ultimas = velocidades[-3:]
+        v_prom = sum(ultimas) / len(ultimas)      # promedio de las últimas 3
+        x_pred = x_camara + v_prom * dt
+        x_anterior = x_camara
+
+    return rms(errores) * 100
+
 
 resultados = []
 
@@ -79,3 +107,13 @@ for s in range(1000):
 
 print(f"sin filtro, con giro: {sum(crudo) / len(crudo):.1f} cm")
 print(f"sin filtro, sin giro: {sum(crudo_sin) / len(crudo_sin):.1f} cm")
+
+movil = []
+movil_sin = []
+
+for s in range(1000):
+    movil.append(correr_promedio_movil(s))
+    movil_sin.append(correr_promedio_movil(s, giro=False))
+
+print(f"promedio móvil, con giro: {sum(movil) / len(movil):.1f} cm")
+print(f"promedio móvil, sin giro: {sum(movil_sin) / len(movil_sin):.1f} cm")
